@@ -1,21 +1,32 @@
-# TTS_Piper_Model
+# scuti_tts_piper
 
-Piper text to speech served over HTTP, behind the shared model-service admin page, tokens and settings. Port 29320, env prefix `SERVICE_`, token prefix `ttspiper_`.
+Piper text-to-speech library: load local Piper voice weights and synthesize mono 16-bit WAV on the CPU.
+No web server, admin page, tokens, settings files or Docker. Other projects install it and call it.
 
-## Agent instructions
-This file is the one instruction file for every coding agent; `CLAUDE.md` only imports it (`@AGENTS.md`). Edit this file, never `CLAUDE.md`.
+## Layout
 
-## Commands (from this folder, venv `.venv`, managed by uv)
-- Install: `uv sync` (`winget install astral-sh.uv` if uv is missing)
-- Test: `uv run pytest -q`. `tests/test_admin_ui.py` needs Playwright and its browser and is skipped without it. On Windows, if uv fails with "cannot move the file to a different disk drive", set `UV_CACHE_DIR` to a folder on the same drive and `UV_LINK_MODE=copy`.
-- Run: `run.bat run`, or `uv run python src/app.py` (add `--dotenv` to load `.env.local` and `.env`), or `docker compose --env-file .env.compose up -d --build`
+- `pyproject.toml` — hatchling, `requires-python = ">=3.12"`, version `0.1.0`, src layout; only the
+  dependencies this task names: `piper-tts==1.8.0`, `httpx>=0.27`
+- `src/scuti_tts_piper/__init__.py` — exports the public names (`__all__`); code lives in `piper.py` beside it
+- `README.md` — what it does, how to install with `uv add`, one runnable asyncio example
+- `AGENTS.md` and `CLAUDE.md` (exactly `@AGENTS.md`); `CHANGELOG.md` with the `0.1.0` entry
+- `LICENSE` and `.gitignore` stay as they are
 
 ## Rules
-- Load downloaded weights only. Startup, warm-up and inference must never download; missing weights keep health/admin available and inference returns 503 with an admin Updates Download hint. Only the Updates Download callback accesses the network for weights.
-- Follow the `model-service-parity` skill and `AI/ModelServices/_docs/SHARED-FEATURES.md` (what must match in every model service) and `AI/ModelServices/_docs/SERVICE-SPECIFIC.md` (what differs on purpose). A change to a shared feature goes to every service; a new difference goes into `SERVICE-SPECIFIC.md` in the same change.
-- `web/index.html`, `src/tokens.py`, `src/settings.py`, `src/updates.py` and `.dockerignore` are copies shared with the other model services. Change one, copy it to the others, run `python tools/check_sync.py` in each repo.
-- `POST /v1/speak` returns WAV; a token's "projects" list limits voices. `src/audio.py` (WAV header, `AudioCache`) is the same file in TTS_Piper_Model, TTS_Paradee_Model and TTS_Audio8_Model; keep it identical.
-- `tools/bench.py` times a TTS service; run it against the other TTS services with the same sentences to compare.
-- Behaviour changes update `README.md`, `deployment.md`, `docs/guide-web-ui.md`, `.env.example` and `CHANGELOG.md` in the same commit.
-- Never read or print `.env`, `.env.local`, `.env.compose`, `tokens.json` or `settings.json`.
-- Commit with the noreply author email `214214011+scutiii2@users.noreply.github.com` (another address is rejected on push). Push `main`, then run `python tools/publish_live.py`. Build Docker only when the Dockerfile or the dependencies changed.
+
+- Public calls that load or synthesize are `async`; blocking work runs with `asyncio.to_thread`
+- A `Piper` instance guards inference with one `asyncio.Lock`, so calls on it run one at a time
+- Import heavy model packages (`piper`) inside functions, so importing the package stays fast
+- Errors are standard: `ValueError` bad input, `FileNotFoundError` missing weights, `RuntimeError`
+  engine failure; messages hold no secrets and chain the cause
+- No shared base package and no imports from LocalRouter
+
+## download()
+
+`download(folder, build=DEFAULT_BUILD, *, client=None)` streams each weight file to a
+`.part` file in chunks (writes off the event loop), then `os.replace`s it, removing `.part` on
+failure and skipping files that already exist. `build` must be one of `BUILDS`.
+
+## Do not
+
+Do not write or run tests, commit, create a branch or worktree, or touch files outside this library.

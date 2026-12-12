@@ -1,31 +1,18 @@
 [project]
-name = "tts_piper_model"
-description = "One HTTP service that runs Piper text-to-speech on the CPU for every project"
+name = "scuti-tts-piper"
+description = "Piper text-to-speech library: load local voice weights and synthesize mono 16-bit WAV on the CPU"
 version = "0.1.0"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
-    "python-dotenv==1.2.2",
-    "fastapi>=0.115",
-    "uvicorn>=0.30",
     "piper-tts==1.8.0",
-    "huggingface-hub",
+    "httpx>=0.27",
 ]
-
-[dependency-groups]
-dev = ["pytest>=8.0", "httpx>=0.27", "playwright>=1.40"]
-
-[tool.uv]
-package = false  # runs from src/, only the dependencies are installed
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-bypass-selection = true  # runs from src/, installs only the dependencies
-
-[tool.pytest.ini_options]
-pythonpath = ["src"]
-testpaths = ["tests"]
+packages = ["src/scuti_tts_piper"]
