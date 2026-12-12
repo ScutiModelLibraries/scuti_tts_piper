@@ -8,7 +8,7 @@ Hugging Face (`rhasspy/piper-voices`).
 ## Install
 
 ```bash
-uv add "scuti-tts-piper @ git+https://github.com/ScutiModelServices/TTS_Piper_Model.git"
+uv add "scuti-tts-piper @ git+https://github.com/ModelLibraries/scuti_tts_piper.git"
 ```
 
 ## Example
