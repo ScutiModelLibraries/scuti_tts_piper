@@ -1,7 +1,7 @@
 [project]
 name = "scuti-tts-piper"
 description = "Piper text-to-speech library: load local voice weights and synthesize mono 16-bit WAV on the CPU"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"

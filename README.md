@@ -29,8 +29,8 @@ asyncio.run(main())
 
 ## Interface
 
-`BUILDS = ("en_US-lessac-medium", "en_US-amy-low")` and
-`DEFAULT_BUILD = "en_US-lessac-medium"`.
+`BUILDS = ("en_US-lessac-medium", "en_US-amy-low", "en_US-hfc_female-medium", "en_US-danny-low",
+"en_US-ryan-low")` and `DEFAULT_BUILD = "en_US-lessac-medium"`.
 
 ```python
 await download(folder, build=DEFAULT_BUILD, *, client=None)
